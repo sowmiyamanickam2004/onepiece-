@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ONEPIECE | Grand Line Neon</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Retro Pixel & Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           THEME CUSTOM PROPERTIES (Live Customizable Neon Palettes)
+           ========================================================= */
+        :root {
+            --bg-dark: #05060f;
+            --panel-bg: rgba(10, 12, 26, 0.86);
+            --accent-1: #00f5ff;
+            --accent-2: #ff2a85;
+            --accent-glow: rgba(0, 245, 255, 0.45);
+            --accent-2-glow: rgba(255, 42, 133, 0.45);
+            --grid-color: rgba(0, 245, 255, 0.16);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        [data-theme="magenta"] {
+            --bg-dark: #0d0414;
+            --panel-bg: rgba(20, 9, 30, 0.86);
+            --accent-1: #ff2a85;
+            --accent-2: #c084fc;
+            --accent-glow: rgba(255, 42, 133, 0.48);
+            --accent-2-glow: rgba(192, 132, 252, 0.48);
+            --grid-color: rgba(255, 42, 133, 0.18);
+        }
+
+        [data-theme="gold"] {
+            --bg-dark: #100904;
+            --panel-bg: rgba(26, 16, 8, 0.88);
+            --accent-1: #fbbf24;
+            --accent-2: #fb7185;
+            --accent-glow: rgba(251, 191, 36, 0.48);
+            --accent-2-glow: rgba(251, 113, 133, 0.45);
+            --grid-color: rgba(251, 191, 36, 0.16);
+        }
+
+        [data-theme="matrix"] {
+            --bg-dark: #030d07;
+            --panel-bg: rgba(7, 22, 13, 0.88);
+            --accent-1: #34d399;
+            --accent-2: #a3e635;
+            --accent-glow: rgba(52, 211, 153, 0.48);
+            --accent-2-glow: rgba(163, 230, 53, 0.45);
+            --grid-color: rgba(52, 211, 153, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.35s ease;
+        }
+
+        .font-pixel {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .font-vt {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Optional CRT Scanlines Overlay */
+        .crt-overlay {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.12) 0px,
+                rgba(0, 0, 0, 0.12) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            opacity: 0.4;
+            transition: opacity 0.25s ease;
+        }
+
+        .crt-overlay.crt-off {
+            opacity: 0;
+        }
+
+        /* Glassmorphic Neon Panels */
+        .neon-panel {
+            background: var(--panel-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 1px var(--grid-color), 0 16px 48px rgba(0, 0, 0, 0.68);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .neon-title {
+            color: var(--accent-1);
+            text-shadow: 0 0 12px var(--accent-glow), 0 0 28px var(--accent-glow);
+        }
+
+        .neon-sub {
+            color: var(--accent-2);
+            text-shadow: 0 0 10px var(--accent-2-glow);
+        }
+
+        .neon-btn {
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-main);
+            transition: all 0.18s ease;
+        }
+
+        .neon-btn:hover {
+            border-color: var(--accent-1);
+            color: var(--accent-1);
+            box-shadow: 0 0 14px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .neon-btn:active {
+            transform: translateY(0) scale(0.97);
+        }
+
+        .neon-btn-primary {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            color: #05050a;
+            font-weight: 700;
+            border: none;
+            box-shadow: 0 0 18px var(--accent-glow);
+            transition: all 0.18s ease;
+        }
+
+        .neon-btn-primary:hover {
+            filter: brightness(1.12);
+            box-shadow: 0 0 26px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .pill-active {
+            background: var(--accent-1) !important;
+            color: #05050a !important;
+            border-color: var(--accent-1) !important;
+            box-shadow: 0 0 12px var(--accent-glow);
+            font-weight: 700;
+        }
+
+        /* Pixel Art Canvas */
+        #stageCanvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Speech Bubble */
+        .speech-bubble {
+            position: relative;
+            background: rgba(6, 9, 20, 0.92);
+            border: 2px solid var(--accent-1);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 9px 9px 0 9px;
+            border-style: solid;
+            border-color: var(--accent-1) transparent transparent transparent;
+        }
+
+        /* Sound Wave Talking Bars */
+        .wave-bar {
+            display: inline-block;
+            width: 3px;
+            height: 10px;
+            border-radius: 2px;
+            background: var(--accent-1);
+            animation: wavePulse 0.5s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+
+        @keyframes wavePulse {
+            0%, 100% { transform: scaleY(0.35); opacity: 0.6; }
+            50% { transform: scaleY(1.2); opacity: 1; }
+        }
+
+        /* Chat Scrollbar */
+        .chat-scroll::-webkit-scrollbar { width: 6px; }
+        .chat-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 99px; }
+        .chat-scroll::-webkit-scrollbar-thumb { background: var(--grid-color); border-radius: 99px; }
+        .chat-scroll::-webkit-scrollbar-thumb:hover { background: var(--accent-1); }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="selection:bg-cyan-400 selection:text-black">
+
+    <!-- Optional CRT Scanlines Overlay -->
+    <div id="crtOverlay" class="crt-overlay"></div>
+
+    <!-- Main Responsive Shell -->
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-5 flex flex-col gap-3.5 min-h-screen">
+
+        <!-- ================= HEADER BAR ================= -->
+        <header class="neon-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center font-pixel text-base shadow-lg"
+                     style="background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #05050a;">
+                    ☠
+                </div>
+                <div>
+                    <h1 class="font-pixel text-base sm:text-xl tracking-wider neon-title leading-tight">ONEPIECE</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400 tracking-wide mt-0.5">Grand Line Neon • Maja Tharam Karuthu</p>
+                </div>
+            </div>
+
+            <!-- Inline Editable Character Name + Controls -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- Editable Character Badge -->
+                <div class="flex items-center gap-1.5 bg-black/40 border border-white/10 rounded-xl px-2.5 py-1.5">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400">CAPTAIN:</span>
+                    <button id="charNameBtn" title="Click to rename character"
+                            class="font-pixel text-[10px] sm:text-xs neon-sub hover:underline flex items-center gap-1">
+                        <span id="charNameDisplay">LUFFY-X</span>
+                        <span class="text-[10px] opacity-70">✎</span>
+                    </button>
+                    <form id="charNameForm" class="hidden items-center gap-1">
+                        <input id="charNameInput" type="text" maxlength="14"
+                               class="bg-black/80 border border-white/25 rounded px-1.5 py-0.5 text-[11px] text-white font-pixel w-24 focus:outline-none focus:border-cyan-400">
+                        <button type="submit" class="text-[10px] px-2 py-0.5 rounded neon-btn-primary">OK</button>
+                    </form>
+                </div>
+
+                <!-- Audio & Visual Toggles -->
+                <button id="blipsToggleBtn" class="neon-btn rounded-xl px-2.5 py-2 text-[11px] font-medium flex items-center gap-1 pill-active" title="Toggle 8-bit Blips">
+                    <span id="blipsIcon">🔊</span>
+                    <span class="hidden sm:inline">8-bit Blips</span>
+                </button>
+                <button id="voiceToggleBtn" class="neon-btn rounded-xl px-2.5 py-2 text-[11px] font-medium flex items-center gap-1 pill-active" title="Toggle Voice Output">
+                    <span id="voiceIcon">🗣️</span>
+                    <span class="hidden sm:inline">Voice Out</span>
+                </button>
+                <button id="crtToggleBtn" class="neon-btn rounded-xl px-2.5 py-2 text-[11px] font-medium flex items-center gap-1 pill-active" title="Toggle CRT Scanlines">
+                    <span>📺</span>
+                    <span class="hidden sm:inline">CRT</span>
+                </button>
+                <button id="themeToggleBtn" class="neon-btn rounded-xl px-2.5 py-2 text-[11px] font-medium flex items-center gap-1" title="Theme Customizer">
+                    <span>🎨</span>
+                    <span class="hidden sm:inline">Theme</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================= LIVE THEME CUSTOMIZER PANEL ================= -->
+        <div id="themeDrawer" class="hidden neon-panel rounded-2xl px-4 py-3 flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-semibold tracking-wider uppercase text-slate-300">Live Neon Theme Presets</span>
+            <div class="flex items-center gap-2 flex-wrap">
+                <button data-set-theme="cyber" class="theme-pill neon-btn rounded-full px-3 py-1.5 text-xs flex items-center gap-1.5 pill-active">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Cyber Cyan
+                </button>
+                <button data-set-theme="magenta" class="theme-pill neon-btn rounded-full px-3 py-1.5 text-xs flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span> Neon Magenta
+                </button>
+                <button data-set-theme="gold" class="theme-pill neon-btn rounded-full px-3 py-1.5 text-xs flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Grand Line Gold
+                </button>
+                <button data-set-theme="matrix" class="theme-pill neon-btn rounded-full px-3 py-1.5 text-xs flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Emerald Matrix
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= MAIN WORKSPACE GRID ================= -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 items-stretch">
+
+            <!-- LEFT: 10x PIXEL-ART CANVAS STAGE + ACTIONS -->
+            <section class="lg:col-span-7 neon-panel rounded-3xl overflow-hidden flex flex-col">
+                <!-- Speech Bubble Above Stage -->
+                <div class="p-3 sm:p-4 pb-2 bg-black/35 border-b border-white/5">
+                    <div class="speech-bubble rounded-2xl px-4 py-2.5 sm:py-3 text-center">
+                        <div class="flex items-center justify-center gap-2.5 mb-1">
+                            <span id="actionBadge" class="font-pixel text-[9px] px-2 py-0.5 rounded-full bg-white/10 neon-sub uppercase tracking-wider">
+                                ● IDLE
+                            </span>
+                            <span id="talkingIndicator" class="hidden items-center gap-1 text-[10px] font-semibold neon-title">
+                                <span class="wave-bar"></span>
+                                <span class="wave-bar"></span>
+                                <span class="wave-bar"></span>
+                                <span>SPEAKING</span>
+                            </span>
+                            <span id="langBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 uppercase">
+                                Tanglish
+                            </span>
+                        </div>
+                        <p id="speechText" class="font-vt text-2xl sm:text-[26px] leading-snug text-white min-h-[2.2rem]">
+                            Vanakkam Nakama! Grand Line-la stress venam, karuthu kelu, vibe pannu! 😎
+                        </p>
+                    </div>
+                </div>
+
+                <!-- HTML5 Canvas Pixel-Art Stage -->
+                <div class="relative flex-1 min-h-[280px] sm:min-h-[340px] bg-[#040610] overflow-hidden cursor-pointer" title="Tap the deck for a random vibe!">
+                    <canvas id="stageCanvas"></canvas>
+                </div>
+
+                <!-- Action Buttons Bar (7 Animations + Drop Karuthu) -->
+                <div class="p-3 sm:p-4 border-t border-white/10 bg-black/35">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Character Actions</span>
+                        <span class="text-[10px] text-slate-500">Click canvas for surprise vibe</span>
+                    </div>
+                    <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 sm:gap-2">
+                        <button data-action="wave" class="action-btn neon-btn rounded-xl py-2 px-1 text-[10px] sm:text-[11px] font-medium flex flex-col items-center gap-0.5">
+                            <span>👋</span><span>Wave</span>
+                        </button>
+                        <button data-action="shades" class="action-btn neon-btn rounded-xl py-2 px-1 text-[10px] sm:text-[11px] font-medium flex flex-col items-center gap-0.5">
+                            <span>😎</span><span>Shades</span>
+                        </button>
+                        <button data-action="thumbs" class="action-btn neon-btn rounded-xl py-2 px-1 text-[10px] sm:text-[11px] font-medium flex flex-col items-center gap-0.5">
+                            <span>👍</span><span>Thumbs</span>
+                        </button>
+                        <button data-action="micdrop" class="action-btn neon-btn rounded-xl py-2 px-1 text-[10px] sm:text-[11px] font-medium flex flex-col items-center gap-0.5">
+                            <span>🎤</span><span>MicDrop</span>
+                        </button>
+                        <button data-action="dance" class="action-btn neon-btn rounded-xl py-2 px-1 text-[10px] sm:text-[11px] font-medium flex flex-col items-center gap-0.5">
+                            <span>🕺</span><span>Dance</span>
+                        </button>
+                        <button data-action="think" class="action-btn neon-btn rounded-xl py-2 px-1 text-[10px] sm:text-[11px] font-medium flex flex-col items-center gap-0.5">
+                            <span>🤔</span><span>Think</span>
+                        </button>
+                        <button data-action="laugh" class="action-btn neon-btn rounded-xl py-2 px-1 text-[10px] sm:text-[11px] font-medium flex flex-col items-center gap-0.5">
+                            <span>😂</span><span>Laugh</span>
+                        </button>
+                        <button data-action="karuthu" class="action-btn neon-btn-primary rounded-xl py-2 px-1 text-[10px] sm:text-[11px] flex flex-col items-center gap-0.5">
+                            <span>🔥</span><span>Karuthu</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT: MINI CHAT BOX & LANGUAGE SWITCHER -->
+            <section class="lg:col-span-5 neon-panel rounded-3xl flex flex-col overflow-hidden min-h-[420px] max-h-[600px] lg:max-h-none">
+                <!-- Chat Header & Language Switcher -->
+                <div class="px-4 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-black/30">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent-1); box-shadow: 0 0 8px var(--accent-1);"></span>
+                        <span class="font-semibold text-sm">Mini Chat Box</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button data-lang="tanglish" class="lang-pill neon-btn rounded-full px-2.5 py-1 text-[11px] pill-active">Tanglish</button>
+                        <button data-lang="tamil" class="lang-pill neon-btn rounded-full px-2.5 py-1 text-[11px]">தமிழ்</button>
+                        <button data-lang="english" class="lang-pill neon-btn rounded-full px-2.5 py-1 text-[11px]">English</button>
+                    </div>
+                </div>
+
+                <!-- Messages List -->
+                <div id="chatMessages" class="chat-scroll flex-1 overflow-y-auto p-3.5 sm:p-4 flex flex-col gap-3">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Quick Prompt Chips -->
+                <div class="px-3 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <button class="chip-btn whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full neon-btn text-slate-300">One Piece vibe sollu</button>
+                    <button class="chip-btn whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full neon-btn text-slate-300">Love advice kudu</button>
+                    <button class="chip-btn whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full neon-btn text-slate-300">Motivation venum</button>
+                    <button class="chip-btn whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full neon-btn text-slate-300">Oru joke sollu</button>
+                </div>
+
+                <!-- Chat Input Form -->
+                <form id="chatForm" class="p-3 border-t border-white/10 bg-black/35 flex items-center gap-2">
+                    <input id="chatInput" type="text" autocomplete="off"
+                           placeholder="Type in Tanglish, Tamil, or English..."
+                           class="flex-1 bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 transition">
+                    <button type="submit" class="neon-btn-primary rounded-xl px-4 py-2.5 text-xs font-pixel tracking-wider">
+                        SEND
+                    </button>
+                </form>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="text-center text-[11px] text-slate-500 py-1">
+            ONEPIECE • Single-file HTML5 Pixel Art Stage — ready to deploy free on GitHub Pages, Cloudflare Pages, or Netlify.
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            /* =========================================================
+               1. STATE & THEME PALETTES
+               ========================================================= */
+            const THEME_COLORS = {
+                cyber:   { accent1: '#00f5ff', accent2: '#ff2a85', skyTop: '#040614', skyBot: '#0f1333', seaTop: '#07142b', seaBot: '#030814', deck: '#10162d', scarf: '#ff2a85' },
+                magenta: { accent1: '#ff2a85', accent2: '#c084fc', skyTop: '#090314', skyBot: '#210b36', seaTop: '#19082b', seaBot: '#080312', deck: '#1c0f2e', scarf: '#c084fc' },
+                gold:    { accent1: '#fbbf24', accent2: '#fb7185', skyTop: '#0e0703', skyBot: '#2b1608', seaTop: '#1f1106', seaBot: '#0b0502', deck: '#24160a', scarf: '#fb7185' },
+                matrix:  { accent1: '#34d399', accent2: '#a3e635', skyTop: '#020b06', skyBot: '#082414', seaTop: '#051a0f', seaBot: '#020905', deck: '#092114', scarf: '#a3e635' }
+            };
+
+            const state = {
+                name: localStorage.getItem('onepieceCharName') || 'LUFFY-X',
+                theme: localStorage.getItem('onepieceTheme') || 'cyber',
+                lang: 'tanglish',
+                blipsEnabled: true,
+                voiceEnabled: true,
+                crtEnabled: true,
+                currentAction: 'idle',
+                actionTimer: null,
+                actionTime: 0,
+                isSpeaking: false,
+                typeTimer: null
+            };
+
+            function applyTheme(themeKey) {
+                const key = THEME_COLORS[themeKey] ? themeKey : 'cyber';
+                state.theme = key;
+                localStorage.setItem('onepieceTheme', key);
+                document.documentElement.setAttribute('data-theme', key === 'cyber' ? '' : key);
+                document.querySelectorAll('.theme-pill').forEach(p => {
+                    p.classList.toggle('pill-active', p.getAttribute('data-set-theme') === key);
+                });
+            }
+            applyTheme(state.theme);
+
+            /* =========================================================
+               2. ROCK-SOLID AUDIO SYSTEM (Web Audio + SpeechSynthesis)
+               ========================================================= */
+            let audioCtx = null;
+
+            function ensureAudioCtx() {
+                try {
+                    if (!audioCtx) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (AC) audioCtx = new AC();
+                    }
+                    if (audioCtx && audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => {});
+                    }
+                } catch (e) {
+                    // Fail silently
+                }
+            }
+
+            function playBlip(freq = 480, duration = 0.045, type = 'square', vol = 0.025) {
+                if (!state.blipsEnabled) return;
+                ensureAudioCtx();
+                if (!audioCtx) return;
+                try {
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration);
+                } catch (e) {
+                    // Ignore audio errors
+                }
+            }
+
+            function playActionSFX(action) {
+                if (!state.blipsEnabled) return;
+                if (action === 'dance') {
+                    playBlip(440, 0.06, 'square', 0.03);
+                    setTimeout(() => playBlip(554, 0.06, 'square', 0.03), 80);
+                    setTimeout(() => playBlip(659, 0.08, 'square', 0.03), 160);
+                } else if (action === 'micdrop') {
+                    playBlip(260, 0.12, 'sawtooth', 0.035);
+                    setTimeout(() => playBlip(140, 0.18, 'sawtooth', 0.03), 110);
+                } else if (action === 'laugh') {
+                    playBlip(520, 0.05, 'triangle', 0.03);
+                    setTimeout(() => playBlip(640, 0.05, 'triangle', 0.03), 90);
+                    setTimeout(() => playBlip(580, 0.06, 'triangle', 0.03), 180);
+                } else {
+                    playBlip(520, 0.055, 'triangle', 0.028);
+                }
+            }
+
+            let cachedVoices = [];
+            function refreshVoices() {
+                try {
+                    if ('speechSynthesis' in window) {
+                        cachedVoices = window.speechSynthesis.getVoices() || [];
+                    }
+                } catch (e) {
+                    cachedVoices = [];
+                }
+            }
+            if ('speechSynthesis' in window) {
+                refreshVoices();
+                try {
+                    window.speechSynthesis.onvoiceschanged = refreshVoices;
+                } catch (e) {}
+            }
+
+            function speakOutLoud(text) {
+                if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+                try {
+                    window.speechSynthesis.cancel();
+                    const cleanText = String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+                    if (!cleanText) return;
+
+                    const utter = new SpeechSynthesisUtterance(cleanText);
+                    if (!cachedVoices.length) refreshVoices();
+
+                    let chosen = null;
+                    if (state.lang === 'tamil') {
+                        chosen = cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('ta'));
+                    }
+                    if (!chosen) {
+                        chosen =
+                            cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-in')) ||
+                            cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) ||
+                            cachedVoices[0];
+                    }
+                    if (chosen) {
+                        utter.voice = chosen;
+                        utter.lang = chosen.lang;
+                    } else {
+                        utter.lang = state.lang === 'tamil' ? 'ta-IN' : 'en-IN';
+                    }
+
+                    utter.rate = 1.02;
+                    utter.pitch = 0.96;
+                    utter.volume = 1;
+                    window.speechSynthesis.resume();
+                    window.speechSynthesis.speak(utter);
+                } catch (e) {
+                    // Fail silently if blocked by iframe/browser
+                }
+            }
+
+            /* =========================================================
+               3. DIALOGUE LIBRARY & SMART CHAT RESPONDER
+               ========================================================= */
+            const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+            const library = {
+                wave: {
+                    tanglish: [
+                        `Vanakkam Nakama! ${state.name} Grand Line deck-la ready. Enna vishayam?`,
+                        "Yo bro! Waves nalla irukku, breeze nalla irukku—sollu, innaiku enna plan?"
+                    ],
+                    tamil: [
+                        "வணக்கம் நண்பா! கிராண்ட் லைன் டெக்ல ரெடியா இருக்கேன். என்ன விஷயம்?",
+                        "ஹலோ மச்சி! இன்னைக்கு என்ன பிளான்?"
+                    ],
+                    english: [
+                        "Ahoy Nakama! Welcome aboard the Neon Deck. What's on your mind?",
+                        "Hey! Ocean breeze is crisp and the stars are out—what's the move today?"
+                    ]
+                },
+                shades: {
+                    tanglish: [
+                        "Shades pottacha? World automatic-ah stylish aagidum machi! 😎",
+                        "Neon glare romba jasthi… aana ennoda confidence atha vida jasthi!"
+                    ],
+                    tamil: [
+                        "கண்ணாடி போட்டாச்சா? உலகமே ஆட்டோமேட்டிக்கா ஸ்டைலிஷ் ஆகிடும் மச்சி! 😎"
+                    ],
+                    english: [
+                        "Shades on, stress off. Pure Grand Line main-character energy. 😎"
+                    ]
+                },
+                thumbs: {
+                    tanglish: [
+                        "Mass bro! Un mindset semma sharp-ah irukku. Apdiye sail pannu! 👍",
+                        "100% approved by the Captain! Never doubt your crew or yourself."
+                    ],
+                    tamil: [
+                        "மாஸ் ப்ரோ! உன் மைண்ட்செட் செம ஷார்ப்பா இருக்கு. அப்படியே முன்னேறு! 👍"
+                    ],
+                    english: [
+                        "Captain-approved! Your energy is solid—keep sailing forward. 👍"
+                    ]
+                },
+                micdrop: {
+                    tanglish: [
+                        "Kadal perusa irukkalaam… aana athai thaandura dhairiyam un kitta irundhaa, One Piece unga kitta thaan! 🎤",
+                        "Silent-ah vela sei, success-ey drum adikkum. Mic drop!"
+                    ],
+                    tamil: [
+                        "கடல் பெருசா இருக்கலாம்… ஆனா அதைத் தாண்டுற தைரியம் உன்கிட்ட இருந்தா, வெற்றி நிச்சயம்! 🎤"
+                    ],
+                    english: [
+                        "Work in silence, let your victory echo across the Grand Line. Mic drop! 🎤"
+                    ]
+                },
+                dance: {
+                    tanglish: [
+                        "Beat drop aachu nakama! Pixel legs ready, synthwave kuthu mode ON! 🕺",
+                        "Tension ellam kadal-la podu… innaiku full deck vibe thaan!"
+                    ],
+                    tamil: [
+                        "பீட் டிராப் ஆச்சு நண்பா! டென்ஷன் எல்லாம் கடல்ல போட்டுட்டு ஆடு! 🕺"
+                    ],
+                    english: [
+                        "Synthwave beat just dropped! Let's shuffle on the neon deck! 🕺"
+                    ]
+                },
+                think: {
+                    tanglish: [
+                        "Oru second yosichu paaru… avasara pattu edukura decision-vida, cool-ah yosikura move thaan win!",
+                        "Hmm… un problem-ku solution perusa illa, chinna angle shift podhum. 🤔"
+                    ],
+                    tamil: [
+                        "ஒரு செகண்ட் யோசிச்சுப் பாரு… நிதானமா எடுக்குற முடிவுதான் எப்பவும் ஜெயிக்கும்! 🤔"
+                    ],
+                    english: [
+                        "Pause and zoom out. Most storms look smaller when you steer calmly. 🤔"
+                    ]
+                },
+                laugh: {
+                    tanglish: [
+                        "HAHA! Diet start panren nu sonnen… appo biryani vaasanai vandhadhu. Sorry diet, next Monday! 😂",
+                        "Wi-Fi poita 5 mins-la philosopher aagiduvom, vandhadhum marupadiyum reels! 😂"
+                    ],
+                    tamil: [
+                        "ஹாஹா! டயட் ஆரம்பிக்கலாம்னு நினைச்சேன்… அப்போதான் பிரியாணி வாசனை வந்துச்சு! 😂"
+                    ],
+                    english: [
+                        "HAHA! I tried starting a diet, then I smelled biryani. Willpower logged out instantly! 😂"
+                    ]
+                },
+                karuthu: {
+                    tanglish: [
+                        "Life oru Grand Line voyage maathiri—waves adichaa bayapadadha, athaan unna strong captain aakkum! 🔥",
+                        "Overthinking oru free subscription maathiri—cancel pannalaana mental peace gaali. ✨",
+                        "Mathavanga unna judge pannatum machi, neeyum oru naal ticket vikka alavuku valaru. 😎"
+                    ],
+                    tamil: [
+                        "வாழ்க்கை ஒரு கடல் பயணம் மாதிரி—அலைகள் அடிச்சா பயப்படாதே, அதுதான் உன்னை ஸ்ட்ராங் கேப்டன் ஆக்கும்! 🔥",
+                        "மத்தவங்க உன்னைப் பத்தி என்ன நினைப்பாங்கன்னு யோசிக்காதே… உன் லைஃப், உன் ரூல்ஸ்!"
+                    ],
+                    english: [
+                        "Smooth seas never made a skilled captain. Ride the waves and claim your treasure! 🔥",
+                        "Overthinking is a free subscription—cancel it today and protect your peace. ✨"
+                    ]
+                }
+            };
+
+            function getSmartReply(userText) {
+                const msg = userText.toLowerCase();
+                const l = state.lang;
+                const r = (t, ta, en, action) => ({
+                    text: l === 'tamil' ? ta : l === 'english' ? en : t,
+                    action
+                });
+
+                if (/hi|hello|hey|vanakkam|halo|yo/.test(msg)) {
+                    return r(
+                        `Vanakkam Nakama! ${state.name} deck-la iruken. Enna vishayam?`,
+                        `வணக்கம் நண்பா! ${state.name} இங்கதான் இருக்கேன். என்ன விஷயம்?`,
+                        `Ahoy! ${state.name} is online on the Grand Line deck. What's up?`,
+                        'wave'
+                    );
+                }
+                if (/one piece|luffy|zoro|pirate|grand line|nakama|king/.test(msg)) {
+                    return r(
+                        "One Piece-na treasure mattum illa machi—nambikkai, friendship, never-give-up attitude! Keep sailing! ☠🔥",
+                        "ஒன் பீஸ்னா புதையல் மட்டும் இல்ல மச்சி—நம்பிக்கை, நட்பு, விடாமுயற்சி! 🔥",
+                        "The real One Piece isn't just gold—it's loyalty, courage, and chasing your dream relentlessly! ☠🔥",
+                        'micdrop'
+                    );
+                }
+                if (/love|crush|gf|bf|kadhal|heart|breakup/.test(msg)) {
+                    return r(
+                        "Love nallathu thaan machi, aana self-respect-ah compromise pannadha! Correct-ana person un vibe-ah automatic-ah purinjipaanga. ❤️",
+                        "லவ் நல்லதுதான் மச்சி, ஆனா சுயமரியாதையை விட்டுக்கொடுக்காதே! சரியானவங்க உன்னைப் புரிஞ்சுப்பாங்க. ❤️",
+                        "Love is great—just never trade your self-respect for it. The right crew values your energy. ❤️",
+                        'shades'
+                    );
+                }
+                if (/stress|sad|tension|motivat|tired|kavalai|low/.test(msg)) {
+                    return r(
+                        "Deep breath edu nakama. Storms permanent illa—oru chinna break edu, tea kudi, marupadiyum sail pannu! 💪",
+                        "ஆழமா மூச்சு விடு நண்பா. கஷ்டம் நிரந்தரம் இல்ல. சின்ன பிரேக் எடு, திரும்பி வா! 💪",
+                        "Breathe deep. No storm lasts forever—rest up, recharge, and steer forward again! 💪",
+                        'thumbs'
+                    );
+                }
+                if (/joke|comedy|laugh|fun|siri|bore/.test(msg)) {
+                    return { text: pick(library.laugh[l] || library.laugh.tanglish), action: 'laugh' };
+                }
+                if (/dance|song|music|vibe/.test(msg)) {
+                    return { text: pick(library.dance[l] || library.dance.tanglish), action: 'dance' };
+                }
+                if (/money|paisa|cash|job|work|study|exam|code/.test(msg)) {
+                    return r(
+                        "Daily 1% consistent-ah upgrade pannu—money & success un ship-ah follow pannum! 🚀",
+                        "தினமும் 1% முன்னேறு—வெற்றியும் பணமும் உன்னைத் தேடி வரும்! 🚀",
+                        "Upgrade your skills by 1% every day—consistency is the ultimate cheat code. 🚀",
+                        'think'
+                    );
+                }
+
+                const fallbackActs = ['karuthu', 'micdrop', 'shades'];
+                const act = pick(fallbackActs);
+                return { text: pick(library[act][l] || library[act].tanglish), action: act };
+            }
+
+            /* =========================================================
+               4. 10x UPGRADED HTML5 CANVAS PIXEL-ART ENGINE
+               ========================================================= */
+            const canvas = document.getElementById('stageCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // Virtual pixel-art resolution (scaled crisply to container)
+            const VW = 240;
+            const VH = 144;
+            let offCanvas = document.createElement('canvas');
+            offCanvas.width = VW;
+            offCanvas.height = VH;
+            let pctx = offCanvas.getContext('2d');
+
+            // Parallax scene data
+            const stars = Array.from({ length: 48 }, () => ({
+                x: Math.floor(Math.random() * VW),
+                y: Math.floor(Math.random() * 68),
+                phase: Math.random() * Math.PI * 2,
+                size: Math.random() < 0.25 ? 2 : 1
+            }));
+
+            const clouds = [
+                { x: 18, y: 22, w: 34, h: 7, speed: 3.5 },
+                { x: 120, y: 16, w: 42, h: 8, speed: 2.2 },
+                { x: 195, y: 34, w: 28, h: 6, speed: 4.1 }
+            ];
+
+            // Distant neon city skyline blocks
+            const buildings = [
+                { x: 0, w: 18, h: 28 }, { x: 19, w: 14, h: 38 }, { x: 34, w: 22, h: 24 },
+                { x: 58, w: 12, h: 42 }, { x: 72, w: 18, h: 20 }, { x: 152, w: 16, h: 32 },
+                { x: 170, w: 20, h: 45 }, { x: 192, w: 14, h: 26 }, { x: 208, w: 18, h: 36 },
+                { x: 227, w: 14, h: 22 }
+            ];
+
+            const embers = Array.from({ length: 18 }, () => ({
+                x: Math.random() * VW,
+                y: Math.random() * VH,
+                vy: -6 - Math.random() * 10,
+                vx: (Math.random() - 0.5) * 4,
+                alpha: 0.4 + Math.random() * 0.6
+            }));
+
+            let sparks = [];
+            function spawnSparks(x, y, color, count = 12) {
+                for (let i = 0; i < count; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 15 + Math.random() * 35;
+                    sparks.push({
+                        x, y,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 10,
+                        life: 0.45 + Math.random() * 0.35,
+                        color
+                    });
+                }
+            }
+
+            function px(x, y, w, h, color) {
+                pctx.fillStyle = color;
+                pctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+            }
+
+            function drawBackground(t, tc) {
+                // Sky gradient (banded retro style)
+                const grad = pctx.createLinearGradient(0, 0, 0, 86);
+                grad.addColorStop(0, tc.skyTop);
+                grad.addColorStop(1, tc.skyBot);
+                pctx.fillStyle = grad;
+                pctx.fillRect(0, 0, VW, 86);
+
+                // Twinkling starfield
+                for (const s of stars) {
+                    const bright = 0.4 + 0.6 * Math.sin(t * 2.5 + s.phase);
+                    pctx.globalAlpha = bright;
+                    px(s.x, s.y, s.size, s.size, s.size === 2 ? tc.accent1 : '#ffffff');
+                }
+                pctx.globalAlpha = 1;
+
+                // Glowing retro moon with scan-rings
+                const mx = 120, my = 40;
+                pctx.save();
+                pctx.globalAlpha = 0.22;
+                px(mx - 22, my - 22, 44, 44, tc.accent2);
+                pctx.globalAlpha = 0.4;
+                px(mx - 18, my - 18, 36, 36, tc.accent1);
+                pctx.restore();
+
+                const moonGrad = pctx.createLinearGradient(0, my - 15, 0, my + 15);
+                moonGrad.addColorStop(0, '#fff7ed');
+                moonGrad.addColorStop(0.55, tc.accent1);
+                moonGrad.addColorStop(1, tc.accent2);
+                pctx.fillStyle = moonGrad;
+                pctx.beginPath();
+                pctx.arc(mx, my, 15, 0, Math.PI * 2);
+                pctx.fill();
+
+                // Horizontal retro slices through bottom of moon
+                for (let sy = my + 2; sy < my + 15; sy += 3) {
+                    px(mx - 16, sy, 32, 1, tc.skyBot);
+                }
+
+                // Drifting pixel clouds
+                for (const c of clouds) {
+                    const cx = ((c.x + t * c.speed) % (VW + 60)) - 30;
+                    pctx.globalAlpha = 0.28;
+                    px(cx, c.y, c.w, c.h, tc.accent2);
+                    px(cx + 6, c.y - 3, c.w - 12, 3, tc.accent1);
+                }
+                pctx.globalAlpha = 1;
+
+                // Distant neon city skyline silhouettes
+                const horizonY = 86;
+                for (const b of buildings) {
+                    px(b.x, horizonY - b.h, b.w, b.h, '#070918');
+                    // Neon roof edge
+                    px(b.x, horizonY - b.h, b.w, 1, tc.accent2);
+                    // Tiny glowing pixel windows
+                    for (let wy = horizonY - b.h + 4; wy < horizonY - 4; wy += 5) {
+                        for (let wx = b.x + 3; wx < b.x + b.w - 3; wx += 4) {
+                            if (((wx * 7 + wy * 3) % 5) !== 0) {
+                                px(wx, wy, 2, 2, ((wx + wy) % 2 === 0) ? tc.accent1 : '#fde68a');
+                            }
+                        }
+                    }
+                }
+
+                // Shimmering dark neon ocean
+                const seaGrad = pctx.createLinearGradient(0, horizonY, 0, 118);
+                seaGrad.addColorStop(0, tc.seaTop);
+                seaGrad.addColorStop(1, tc.seaBot);
+                pctx.fillStyle = seaGrad;
+                pctx.fillRect(0, horizonY, VW, 32);
+
+                // Horizon glow line
+                px(0, horizonY, VW, 1, tc.accent1);
+
+                // Animated ocean wave reflections
+                for (let row = 0; row < 10; row++) {
+                    const wy = horizonY + 2 + row * 3;
+                    const waveW = 28 - row * 1.5;
+                    const shift = Math.sin(t * 2.8 + row * 0.9) * 6;
+                    pctx.globalAlpha = 0.45 - row * 0.03;
+                    px(mx - waveW / 2 + shift, wy, waveW, 1, row % 2 === 0 ? tc.accent1 : tc.accent2);
+                    // Side shimmer lines
+                    px((t * 14 + row * 23) % VW, wy, 10, 1, tc.accent1);
+                }
+                pctx.globalAlpha = 1;
+
+                // Glowing Neon Deck / Pier
+                const deckY = 114;
+                px(0, deckY, VW, VH - deckY, tc.deck);
+                px(0, deckY, VW, 2, tc.accent1);
+                // Deck floor perspective lines
+                for (let lx = -20; lx <= VW + 20; lx += 24) {
+                    const endX = 120 + (lx - 120) * 1.7;
+                    pctx.strokeStyle = tc.accent2;
+                    pctx.globalAlpha = 0.25;
+                    pctx.lineWidth = 1;
+                    pctx.beginPath();
+                    pctx.moveTo(lx, deckY + 2);
+                    pctx.lineTo(endX, VH);
+                    pctx.stroke();
+                }
+                pctx.globalAlpha = 1;
+
+                // Dance floor pulse ring
+                if (state.currentAction === 'dance') {
+                    pctx.globalAlpha = 0.25 + 0.2 * Math.sin(t * 12);
+                    px(80, deckY + 3, 80, 16, tc.accent1);
+                    px(96, deckY + 6, 48, 10, tc.accent2);
+                    pctx.globalAlpha = 1;
+                }
+            }
+
+            function drawCharacter(t, tc) {
+                const act = state.currentAction;
+                let cx = 120;
+                let baseY = 124; // Feet level on deck
+                let bob = Math.sin(t * 3.2) * 1.2;
+                let lean = 0;
+
+                if (act === 'dance') {
+                    cx += Math.sin(t * 7.5) * 6;
+                    bob = -Math.abs(Math.sin(t * 7.5)) * 4;
+                    lean = Math.sin(t * 7.5) * 1.5;
+                } else if (act === 'laugh') {
+                    bob = Math.sin(t * 18) * 1.8;
+                } else if (act === 'shades' || act === 'micdrop') {
+                    bob = -1.5 + Math.sin(t * 3) * 0.8;
+                }
+
+                const yOff = Math.round(bob);
+                const xOff = Math.round(cx + lean);
+
+                // Floor shadow & neon reflection
+                pctx.globalAlpha = 0.45;
+                px(xOff - 12, baseY + 1, 24, 3, '#000000');
+                pctx.globalAlpha = 0.22;
+                px(xOff - 10, baseY + 4, 20, 4, tc.accent1);
+                px(xOff - 8, baseY + 8, 16, 3, tc.accent2);
+                pctx.globalAlpha = 1;
+
+                // Flowing animated scarf blowing in breeze (behind neck/shoulder)
+                const wave1 = Math.round(Math.sin(t * 5.2) * 2.5);
+                const wave2 = Math.round(Math.cos(t * 5.2 + 1) * 3.2);
+                px(xOff - 12, baseY - 30 + yOff, 8, 3, tc.scarf);
+                px(xOff - 20, baseY - 29 + yOff + wave1, 9, 3, tc.scarf);
+                px(xOff - 27, baseY - 28 + yOff + wave2, 8, 3, tc.scarf);
+                px(xOff - 32, baseY - 27 + yOff + wave2, 5, 2, tc.accent1);
+
+                // Boots
+                px(xOff - 9, baseY - 4 + yOff, 7, 4, '#0f172a');
+                px(xOff + 2, baseY - 4 + yOff, 7, 4, '#0f172a');
+                px(xOff - 9, baseY - 1 + yOff, 7, 1, tc.accent1);
+                px(xOff + 2, baseY - 1 + yOff, 7, 1, tc.accent1);
+
+                // Jeans / Pants
+                px(xOff - 8, baseY - 15 + yOff, 6, 11, '#1e1b4b');
+                px(xOff + 2, baseY - 15 + yOff, 6, 11, '#1e1b4b');
+                px(xOff - 8, baseY - 17 + yOff, 16, 3, '#1e1b4b');
+                // Belt buckle
+                px(xOff - 2, baseY - 17 + yOff, 4, 2, tc.accent2);
+
+                // Stylish layered jacket & inner tee
+                px(xOff - 11, baseY - 31 + yOff, 22, 14, '#0f172a');
+                // Inner crisp shirt
+                px(xOff - 4, baseY - 31 + yOff, 8, 14, '#e2e8f0');
+                px(xOff - 4, baseY - 26 + yOff, 8, 3, tc.accent2);
+                // Jacket neon lapels
+                px(xOff - 7, baseY - 31 + yOff, 3, 12, tc.accent1);
+                px(xOff + 4, baseY - 31 + yOff, 3, 12, tc.accent1);
+                // Collar
+                px(xOff - 10, baseY - 33 + yOff, 6, 3, '#1e293b');
+                px(xOff + 4, baseY - 33 + yOff, 6, 3, '#1e293b');
+                // Scarf knot at neck
+                px(xOff - 6, baseY - 32 + yOff, 12, 3, tc.scarf);
+
+                // Left Arm
+                if (act === 'dance') {
+                    const lift = Math.round(Math.sin(t * 7.5) * 4);
+                    px(xOff - 15, baseY - 31 + yOff + lift, 4, 9, '#0f172a');
+                    px(xOff - 15, baseY - 34 + yOff + lift, 4, 3, '#d99b66');
+                } else {
+                    px(xOff - 15, baseY - 29 + yOff, 4, 10, '#0f172a');
+                    px(xOff - 15, baseY - 19 + yOff, 4, 3, '#d99b66');
+                }
+
+                // Right Arm (Expressive Actions)
+                if (act === 'wave') {
+                    const waveX = Math.round(Math.sin(t * 14) * 3);
+                    px(xOff + 11, baseY - 31 + yOff, 4, 7, '#0f172a');
+                    px(xOff + 13 + waveX, baseY - 40 + yOff, 4, 9, '#0f172a');
+                    px(xOff + 13 + waveX, baseY - 44 + yOff, 4, 4, '#d99b66');
+                } else if (act === 'shades') {
+                    px(xOff + 11, baseY - 31 + yOff, 4, 8, '#0f172a');
+                    px(xOff + 8, baseY - 39 + yOff, 4, 8, '#0f172a');
+                    px(xOff + 6, baseY - 40 + yOff, 3, 3, '#d99b66');
+                } else if (act === 'thumbs') {
+                    px(xOff + 11, baseY - 29 + yOff, 6, 4, '#0f172a');
+                    px(xOff + 17, baseY - 30 + yOff, 4, 4, '#d99b66');
+                    px(xOff + 18, baseY - 34 + yOff, 2, 4, '#d99b66'); // Thumb up
+                } else if (act === 'think') {
+                    px(xOff + 11, baseY - 29 + yOff, 4, 8, '#0f172a');
+                    px(xOff + 4, baseY - 33 + yOff, 8, 3, '#0f172a');
+                    px(xOff + 1, baseY - 35 + yOff, 3, 3, '#d99b66');
+                } else if (act === 'dance') {
+                    const lift = Math.round(Math.cos(t * 7.5) * 4);
+                    px(xOff + 11, baseY - 31 + yOff + lift, 4, 9, '#0f172a');
+                    px(xOff + 11, baseY - 34 + yOff + lift, 4, 3, '#d99b66');
+                } else {
+                    px(xOff + 11, baseY - 29 + yOff, 4, 10, '#0f172a');
+                    px(xOff + 11, baseY - 19 + yOff, 4, 3, '#d99b66');
+                }
+
+                // Neck & Head
+                px(xOff - 3, baseY - 35 + yOff, 6, 3, '#c68642');
+                px(xOff - 9, baseY - 48 + yOff, 18, 13, '#d99b66');
+                // Ears
+                px(xOff - 11, baseY - 43 + yOff, 2, 4, '#c68642');
+                px(xOff + 9, baseY - 43 + yOff, 2, 4, '#c68642');
+
+                // Stylish Retro Spiky/Swept Hair
+                px(xOff - 10, baseY - 53 + yOff, 20, 6, '#0b0f1d');
+                px(xOff - 11, baseY - 49 + yOff, 3, 6, '#0b0f1d');
+                px(xOff + 8, baseY - 50 + yOff, 3, 6, '#0b0f1d');
+                px(xOff - 6, baseY - 56 + yOff, 11, 3, '#1e293b');
+                // Hair neon highlight
+                px(xOff - 5, baseY - 53 + yOff, 8, 2, tc.accent1);
+
+                // Cool Reflective Sunglasses
+                const isBlink = Math.sin(t * 1.3) > 0.96;
+                px(xOff - 9, baseY - 44 + yOff, 18, 5, '#000000');
+                px(xOff - 8, baseY - 43 + yOff, 6, 3, isBlink ? '#0f172a' : '#09090b');
+                px(xOff + 2, baseY - 43 + yOff, 6, 3, isBlink ? '#0f172a' : '#09090b');
+                // Periodic moving glint across lenses
+                const glintPos = Math.floor((t * 8) % 18);
+                if (glintPos < 6) {
+                    px(xOff - 8 + glintPos, baseY - 43 + yOff, 2, 1, tc.accent1);
+                    px(xOff + 2 + glintPos, baseY - 43 + yOff, 2, 1, tc.accent1);
+                }
+
+                // Dynamic Lip-Sync Mouth
+                if (state.isSpeaking) {
+                    const mH = Math.sin(t * 28) > 0 ? 3 : 1;
+                    px(xOff - 3, baseY - 37 + yOff, 6, mH, '#451a03');
+                } else if (act === 'laugh') {
+                    px(xOff - 4, baseY - 38 + yOff, 8, 3, '#451a03');
+                    px(xOff - 3, baseY - 38 + yOff, 6, 1, '#ffffff');
+                } else {
+                    px(xOff - 3, baseY - 37 + yOff, 6, 1, '#451a03');
+                }
+
+                // Beard stubble
+                pctx.globalAlpha = 0.45;
+                px(xOff - 7, baseY - 36 + yOff, 14, 1, '#1e1b18');
+                pctx.globalAlpha = 1;
+
+                // Action Props & Floating Pixel Badges
+                if (act === 'micdrop') {
+                    const dropDist = Math.min(24, state.actionTime * 38);
+                    const micY = baseY - 22 + dropDist;
+                    px(xOff + 15, micY, 2, 6, '#64748b');
+                    px(xOff + 14, micY - 3, 4, 3, tc.accent2);
+                } else if (act === 'think') {
+                    const qBob = Math.round(Math.sin(t * 5) * 2);
+                    pctx.fillStyle = tc.accent1;
+                    pctx.font = 'bold 11px monospace';
+                    pctx.fillText('?', xOff + 14, baseY - 46 + yOff + qBob);
+                } else if (act === 'laugh') {
+                    const hBob = Math.round(Math.sin(t * 10) * 2);
+                    pctx.fillStyle = tc.accent2;
+                    pctx.font = 'bold 9px monospace';
+                    pctx.fillText('HA!', xOff + 14, baseY - 46 + yOff + hBob);
+                    pctx.fillText('HA!', xOff - 28, baseY - 42 + yOff - hBob);
+                }
+            }
+
+            function drawParticles(dt, tc) {
+                // Ambient floating neon embers
+                for (const e of embers) {
+                    e.y += e.vy * dt;
+                    e.x += e.vx * dt;
+                    if (e.y < 0) {
+                        e.y = VH;
+                        e.x = Math.random() * VW;
+                    }
+                    pctx.globalAlpha = e.alpha * 0.6;
+                    px(e.x, e.y, 1, 1, tc.accent1);
+                }
+                pctx.globalAlpha = 1;
+
+                // Action sparks
+                for (let i = sparks.length - 1; i >= 0; i--) {
+                    const s = sparks[i];
+                    s.x += s.vx * dt;
+                    s.y += s.vy * dt;
+                    s.vy += 45 * dt;
+                    s.life -= dt;
+                    pctx.globalAlpha = Math.max(0, s.life * 2);
+                    px(s.x, s.y, 2, 2, s.color);
+                    if (s.life <= 0) sparks.splice(i, 1);
+                }
+                pctx.globalAlpha = 1;
+            }
+
+            function resizeCanvas() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+                canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+                ctx.imageSmoothingEnabled = false;
+            }
+            window.addEventListener('resize', resizeCanvas);
+
+            let lastTime = performance.now();
+            function renderLoop(now) {
+                const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+                lastTime = now;
+                const t = now / 1000;
+                state.actionTime += dt;
+
+                const tc = THEME_COLORS[state.theme] || THEME_COLORS.cyber;
+                drawBackground(t, tc);
+                drawCharacter(t, tc);
+                drawParticles(dt, tc);
+
+                // Blit offscreen pixel canvas sharply onto main canvas
+                ctx.imageSmoothingEnabled = false;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(offCanvas, 0, 0, VW, VH, 0, 0, canvas.width, canvas.height);
+
+                requestAnimationFrame(renderLoop);
+            }
+
+            /* =========================================================
+               5. TYPEWRITER, ACTION & CHAT CONTROLLERS
+               ========================================================= */
+            const speechText = document.getElementById('speechText');
+            const actionBadge = document.getElementById('actionBadge');
+            const talkingIndicator = document.getElementById('talkingIndicator');
+            const langBadge = document.getElementById('langBadge');
+            const chatMessages = document.getElementById('chatMessages');
+
+            function typeSpeechText(text) {
+                clearInterval(state.typeTimer);
+                speechText.textContent = '';
+                state.isSpeaking = true;
+                talkingIndicator.classList.remove('hidden');
+                talkingIndicator.classList.add('flex');
+
+                let idx = 0;
+                state.typeTimer = setInterval(() => {
+                    const ch = text.charAt(idx);
+                    speechText.textContent += ch;
+                    if (state.blipsEnabled && ch.trim() && idx % 2 === 0) {
+                        const pitch = 360 + (ch.charCodeAt(0) % 7) * 35;
+                        playBlip(pitch, 0.03, 'square', 0.018);
+                    }
+                    idx++;
+                    if (idx >= text.length) {
+                        clearInterval(state.typeTimer);
+                        state.isSpeaking = false;
+                        talkingIndicator.classList.add('hidden');
+                        talkingIndicator.classList.remove('flex');
+                    }
+                }, 28);
+            }
+
+            function performAction(action, text) {
+                state.currentAction = action;
+                state.actionTime = 0;
+                actionBadge.textContent = `● ${action.toUpperCase()}`;
+
+                const tc = THEME_COLORS[state.theme] || THEME_COLORS.cyber;
+                if (action === 'micdrop') {
+                    setTimeout(() => spawnSparks(136, 122, tc.accent1, 14), 520);
+                } else if (action === 'laugh' || action === 'karuthu') {
+                    spawnSparks(120, 82, tc.accent2, 10);
+                }
+
+                typeSpeechText(text);
+                playActionSFX(action);
+                speakOutLoud(text);
+
+                clearTimeout(state.actionTimer);
+                state.actionTimer = setTimeout(() => {
+                    state.currentAction = 'idle';
+                    actionBadge.textContent = '● IDLE';
+                }, Math.max(3200, text.length * 42));
+            }
+
+            function appendMessage(sender, text) {
+                const bubble = document.createElement('div');
+                const isUser = sender === 'user';
+                bubble.className = `max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                    isUser
+                        ? 'self-end bg-white/10 border border-white/15 text-white rounded-br-sm'
+                        : 'self-start border rounded-bl-sm text-slate-100'
+                }`;
+                if (!isUser) {
+                    bubble.style.background = 'rgba(0, 0, 0, 0.45)';
+                    bubble.style.borderColor = 'var(--accent-1)';
+                }
+
+                const label = document.createElement('div');
+                label.className = `text-[9px] font-pixel mb-1 ${isUser ? 'text-slate-400 text-right' : 'neon-title'}`;
+                label.textContent = isUser ? 'YOU' : state.name;
+
+                const body = document.createElement('div');
+                body.textContent = text;
+
+                bubble.appendChild(label);
+                bubble.appendChild(body);
+                chatMessages.appendChild(bubble);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // Initial greeting
+            appendMessage('bot', `Vanakkam Nakama! ${state.name} ready on the Grand Line deck. Type in Tanglish, Tamil, or English — illa action buttons click pannu! 😎`);
+
+            /* =========================================================
+               6. UI EVENT LISTENERS
+               ========================================================= */
+            // Action Buttons
+            document.querySelectorAll('.action-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const action = btn.getAttribute('data-action');
+                    const pool = (library[action] && (library[action][state.lang] || library[action].tanglish)) || library.karuthu.tanglish;
+                    const line = pick(pool);
+                    performAction(action, line);
+                    appendMessage('bot', line);
+                });
+            });
+
+            // Click canvas for surprise vibe
+            canvas.parentElement.addEventListener('click', () => {
+                const acts = ['wave', 'shades', 'thumbs', 'micdrop', 'dance', 'think', 'laugh', 'karuthu'];
+                const act = pick(acts);
+                const line = pick(library[act][state.lang] || library[act].tanglish);
+                performAction(act, line);
+                appendMessage('bot', line);
+            });
+
+            // Chat Form
+            const chatForm = document.getElementById('chatForm');
+            const chatInput = document.getElementById('chatInput');
+            chatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = chatInput.value.trim();
+                if (!text) return;
+                appendMessage('user', text);
+                chatInput.value = '';
+
+                const res = getSmartReply(text);
+                setTimeout(() => {
+                    appendMessage('bot', res.text);
+                    performAction(res.action, res.text);
+                }, 180);
+            });
+
+            // Quick Prompt Chips
+            document.querySelectorAll('.chip-btn').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    chatInput.value = chip.textContent;
+                    chatForm.dispatchEvent(new Event('submit'));
+                });
+            });
+
+            // Language Switcher
+            document.querySelectorAll('.lang-pill').forEach(pill => {
+                pill.addEventListener('click', () => {
+                    document.querySelectorAll('.lang-pill').forEach(p => p.classList.remove('pill-active'));
+                    pill.classList.add('pill-active');
+                    state.lang = pill.getAttribute('data-lang');
+                    langBadge.textContent = state.lang === 'tamil' ? 'தமிழ்' : state.lang === 'english' ? 'English' : 'Tanglish';
+                    playBlip(600, 0.045, 'triangle');
+                });
+            });
+
+            // Inline Editable Character Name
+            const charNameBtn = document.getElementById('charNameBtn');
+            const charNameDisplay = document.getElementById('charNameDisplay');
+            const charNameForm = document.getElementById('charNameForm');
+            const charNameInput = document.getElementById('charNameInput');
+            charNameDisplay.textContent = state.name;
+
+            charNameBtn.addEventListener('click', () => {
+                charNameInput.value = state.name;
+                charNameBtn.classList.add('hidden');
+                charNameForm.classList.remove('hidden');
+                charNameForm.classList.add('flex');
+                charNameInput.focus();
+            });
+
+            charNameForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newName = charNameInput.value.trim().toUpperCase();
+                if (newName) {
+                    state.name = newName;
+                    localStorage.setItem('onepieceCharName', state.name);
+                    charNameDisplay.textContent = state.name;
+                    performAction('thumbs', `Inime en peru ${state.name}! Semma mass-ah irukula? 😎`);
+                }
+                charNameForm.classList.add('hidden');
+                charNameForm.classList.remove('flex');
+                charNameBtn.classList.remove('hidden');
+            });
+
+            // Theme Customizer Drawer
+            const themeDrawer = document.getElementById('themeDrawer');
+            document.getElementById('themeToggleBtn').addEventListener('click', () => {
+                themeDrawer.classList.toggle('hidden');
+                themeDrawer.classList.toggle('flex');
+                playBlip(520, 0.04, 'sine');
+            });
+            document.querySelectorAll('.theme-pill').forEach(pill => {
+                pill.addEventListener('click', () => {
+                    applyTheme(pill.getAttribute('data-set-theme'));
+                    playBlip(720, 0.055, 'triangle');
+                });
+            });
+
+            // CRT Scanlines Toggle
+            const crtOverlay = document.getElementById('crtOverlay');
+            const crtToggleBtn = document.getElementById('crtToggleBtn');
+            crtToggleBtn.addEventListener('click', () => {
+                state.crtEnabled = !state.crtEnabled;
+                crtOverlay.classList.toggle('crt-off', !state.crtEnabled);
+                crtToggleBtn.classList.toggle('pill-active', state.crtEnabled);
+                playBlip(460, 0.04, 'sine');
+            });
+
+            // 8-bit Blips Toggle
+            const blipsToggleBtn = document.getElementById('blipsToggleBtn');
+            const blipsIcon = document.getElementById('blipsIcon');
+            blipsToggleBtn.addEventListener('click', () => {
+                state.blipsEnabled = !state.blipsEnabled;
+                blipsIcon.textContent = state.blipsEnabled ? '🔊' : '🔇';
+                blipsToggleBtn.classList.toggle('pill-active', state.blipsEnabled);
+                if (state.blipsEnabled) playBlip(580, 0.05, 'square');
+            });
+
+            // Voice Out Toggle
+            const voiceToggleBtn = document.getElementById('voiceToggleBtn');
+            const voiceIcon = document.getElementById('voiceIcon');
+            voiceToggleBtn.addEventListener('click', () => {
+                state.voiceEnabled = !state.voiceEnabled;
+                voiceIcon.textContent = state.voiceEnabled ? '🗣️' : '🔇';
+                voiceToggleBtn.classList.toggle('pill-active', state.voiceEnabled);
+                if (state.voiceEnabled) {
+                    speakOutLoud(`Voice mode ON! ${state.name} ready!`);
+                } else if ('speechSynthesis' in window) {
+                    try { window.speechSynthesis.cancel(); } catch (e) {}
+                }
+            });
+
+            // Boot
+            window.addEventListener('load', () => {
+                resizeCanvas();
+                lastTime = performance.now();
+                requestAnimationFrame(renderLoop);
+            });
+            resizeCanvas();
+        })();
+    </script>
+</body>
+</html>
